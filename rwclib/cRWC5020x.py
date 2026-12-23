@@ -205,6 +205,10 @@ class RWCTesterApi(RwcSerialSetup):
         '''
         Configure an operating mode (or Main Menu) of RWC5020A
 
+        Set the matching mode (NST_TX, NST_RX, NST_MFG) before
+        nst_tx_run(), nst_rx_run() or nst_mfg_run(); they raise in any
+        other mode.
+
         :param mode: Testing mode (EDT, GWT, NST_TX, NST_RX, NST_MFG)
 
         :return: ACK on success, NAK on failure
@@ -9118,9 +9122,10 @@ class RWCTesterApi(RwcSerialSetup):
 
         :Parameters: N/A
 
-        :return: None
+        :return: None; raises if the tester is not in NST_TX mode
 
         '''
+        self.require_mode('NST_TX')
         cmdStartTx = 'EXEC:NST:TX:RUN' + '\n'
         result = RwcSerialSetup.transceive(self, cmdStartTx)
         return result
@@ -9236,7 +9241,9 @@ class RWCTesterApi(RwcSerialSetup):
 
     def nst_tx_setinterval(self, value):
         '''
-        Configure the interval in sec between consecutive LoRa TX frames
+        Configure the interval in sec between consecutive LoRa TX frames:
+        the gap from the end of one frame to the start of the next (seen on
+        firmware v1.604)
 
         :param value: 0.01 ~ 1000
 
@@ -9835,9 +9842,10 @@ class RWCTesterApi(RwcSerialSetup):
 
         :Parameters: N/A
 
-        :return: None
+        :return: None; raises if the tester is not in NST_RX mode
         
         '''
+        self.require_mode('NST_RX')
         cmdStartRx = 'EXEC:NST:RX:RUN' + '\n'
         result = RwcSerialSetup.transceive(self, cmdStartRx)
         return result
@@ -11113,9 +11121,10 @@ class RWCTesterApi(RwcSerialSetup):
 
         :Parameters: N/A
 
-        :return: None
+        :return: None; raises if the tester is not in NST_MFG mode
         
         '''
+        self.require_mode('NST_MFG')
         cmdStartMfg = 'EXEC:NST:MFG:RUN' + '\n'
         result = RwcSerialSetup.transceive(self, cmdStartMfg)
         return result
@@ -11747,6 +11756,22 @@ class RWCTesterApi(RwcSerialSetup):
         except (TypeError, ValueError):
             raise Exception('Cannot read tester firmware version: {!r}'
                             .format(currVersion))
+
+    def require_mode(self, mode):
+        '''
+        Raise unless the tester is in the given operating mode. The tester
+        doesn't report the error itself: in EDT mode, firmware v1.604
+        answers ACK to EXEC:NST:RX:RUN, then counts no packets.
+
+        :param mode: mode, as for set_mode()
+
+        :return: None
+        '''
+        currMode = self.query_mode()
+        if currMode != mode:
+            raise Exception("Tester is in mode {}, not {}: call "
+                            "set_mode('{}') first."
+                            .format(currMode, mode, mode))
 
     def require_swversion(self, since = None, before = None):
         '''
