@@ -509,3 +509,36 @@ def test_reply_nul_stripped():
     api = RWCTesterApi('5001', '192.0.2.1')
     api.clientsock = Sock()
     assert api.link_readmsg() == 'U\t1\t40 01 00 '
+
+
+NST_RUNS = [
+    ('nst_tx_run', 'NST_TX', 'EXEC:NST:TX:RUN\n'),
+    ('nst_rx_run', 'NST_RX', 'EXEC:NST:RX:RUN\n'),
+    ('nst_mfg_run', 'NST_MFG', 'EXEC:NST:MFG:RUN\n'),
+    ]
+
+
+@pytest.mark.parametrize('method, mode, cmd', NST_RUNS)
+def test_nst_run(rwc, method, mode, cmd):
+    rwc.fake.answers['READ:TESTER_MODE?\n'] = mode
+    assert getattr(rwc, method)() == 'ACK'
+    assert sent(rwc) == [cmd]
+
+
+@pytest.mark.parametrize('other', ['EDT', 'GWT', 'NST_TX', 'NST_RX', 'NST_MFG',
+                                   'NAK', None])
+@pytest.mark.parametrize('method, mode, cmd', NST_RUNS)
+def test_nst_run_in_wrong_mode(rwc, method, mode, cmd, other):
+    if other == mode:
+        pytest.skip('the right mode')
+    rwc.fake.answers['READ:TESTER_MODE?\n'] = other
+    with pytest.raises(Exception, match = mode):
+        getattr(rwc, method)()
+    assert sent(rwc) == []
+
+
+def test_nst_settings_in_any_mode(rwc):
+    rwc.fake.answers['READ:TESTER_MODE?\n'] = 'EDT'
+    rwc.nst_rx_setbw(125)
+    rwc.nst_rx_stop()
+    assert sent(rwc) == ['CONF:NST:RX:BW 125\n', 'EXEC:NST:RX:STOP\n']

@@ -74,6 +74,10 @@ The library logs each command and response through Python's `logging` module, un
 
 ## Release History
 
+- v2.0.0-b2 has the following changes:
+  - [#34](https://github.com/mcci-catena/rwc-python-api/issues/34): `nst_tx_run()`, `nst_rx_run()` and `nst_mfg_run()` raise unless the tester is in the matching mode (`set_mode('NST_TX')`, `'NST_RX'` or `'NST_MFG'`). Earlier versions sent the command; the tester answered ACK, and in EDT mode on firmware v1.604 `nst_rx_run()` then counted no packets. New `require_mode()` makes the check.
+  - The description of `nst_tx_setinterval()` says that the interval is the gap between packets.
+
 - v2.0.0-b1 has the following changes:
   - [#27](https://github.com/mcci-catena/rwc-python-api/issues/27): **Incompatible change.** Replies no longer end with a NUL. `READ:LINK:MSG?` replies (`link_readmsg()`) ended with one, and earlier versions passed it on; code that strips it keeps working, but code that counts fields or compares the whole string may not.
   - [#30](https://github.com/mcci-catena/rwc-python-api/issues/30): a command sent before `open_port()` or after `close_port()` raises an exception that says to call `open_port()`. Earlier versions failed with `AttributeError` over Ethernet, or logged an error and returned `None`.
