@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-A Python library (`rwclib`) that controls an RWC5020A/B/M LoRaWAN tester through its remote-command interface, over RS-232 or Ethernet (TCP, usually port 5001). Each library method sends one SCPI-style command (`CONF:...`, `READ:...?`, `EXEC:...`) and returns the tester's reply: `ACK`, `NAK`, or the value queried.
+A Python library (`rwclib`) that controls an RWC5020A/B/M LoRaWAN tester through its remote-command interface, over RS-232 or Ethernet (UDP, usually port 5001). Each library method sends one SCPI-style command (`CONF:...`, `READ:...?`, `EXEC:...`) and returns the tester's reply: `ACK`, `NAK`, or the value queried.
 
 - `rwclib/cRWCSerialSetup.py`: `RwcSerialSetup`, the transport (`open_port()`, `transceive()`, `close_port()`).
 - `rwclib/cRWC5020x.py`: `RWCTesterApi(port, addr=None)`, one method per tester command, about 11,000 lines. Methods are grouped by prefix: `query_*`, `rf_*`, `protocol_*`, `link_*`, `nst_tx_*`, `nst_rx_*`, `nst_mfg_*`.
